@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Container from "../ui/Container.jsx";
+import Logo from "../ui/Logo.jsx";
 import { footerGroups } from "../../data/nav.js";
 
 export default function Footer() {
@@ -8,7 +9,7 @@ export default function Footer() {
       <Container>
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 pb-12 sm:grid-cols-3 lg:grid-cols-5">
           <div className="col-span-2 lg:col-span-2">
-            <p className="font-display text-lg font-bold tracking-[0.14em] text-text">VANTA</p>
+            <Logo />
             <p className="mt-4 max-w-[32ch] text-sm text-text-secondary">
               A private trading institute built around structure, risk, and disciplined execution.
             </p>

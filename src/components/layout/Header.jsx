@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import Container from "../ui/Container.jsx";
 import Button from "../ui/Button.jsx";
+import Logo from "../ui/Logo.jsx";
 import MobileMenu from "./MobileMenu.jsx";
 import { primaryNav } from "../../data/nav.js";
 
@@ -31,8 +32,8 @@ export default function Header() {
       }`}
     >
       <Container className="flex items-center justify-between py-4">
-        <NavLink to="/" className="font-display text-lg font-bold tracking-[0.14em] text-text" onClick={() => setMenuOpen(false)}>
-          VANTA
+        <NavLink to="/" className="flex items-center" aria-label="VANTA — home" onClick={() => setMenuOpen(false)}>
+          <Logo />
         </NavLink>
 
         <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
