@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #080a0d;
+  --color-surface: #11151a;
+  --color-surface-2: #161b21;
+  --color-surface-3: #1b2129;
+  --color-border: rgba(244, 243, 239, 0.08);
+  --color-border-strong: rgba(244, 243, 239, 0.16);
+  --color-text: #f4f3ef;
+  --color-text-secondary: #8b929b;
+  --color-accent: #c7f36b;
+  --color-accent-dim: rgba(199, 243, 107, 0.12);
+  --color-danger: #e8a0a0;
+
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --container-8xl: 1280px;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  a, button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: #0a1006;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--color-accent);
+  color: #08110a;
+  padding: 0.75rem 1.25rem;
+  z-index: 200;
+  font-weight: 600;
+  border-radius: 0 0 8px 0;
+}
+.skip-link:focus {
+  left: 0;
+}
+
+/* grid backdrop utility used on hero/CTA sections */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(244, 243, 239, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 243, 239, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
