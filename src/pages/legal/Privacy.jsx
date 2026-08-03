@@ -6,6 +6,7 @@ export default function Privacy() {
       title="Privacy Policy"
       updated="July 2026"
       description="How VANTA collects, uses, and protects information submitted through this website."
+      path="/legal/privacy"
     >
       <p>
         This Privacy Policy describes how VANTA ("we", "us") would handle information collected through this

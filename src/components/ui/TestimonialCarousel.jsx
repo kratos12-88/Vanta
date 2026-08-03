@@ -1,56 +1,103 @@
-import { useCallback, useEffect, useState } from "react";
-import useEmblaCarousel from "embla-carousel-react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Quote } from "lucide-react";
 import { stories } from "../../data/results.js";
 
-export default function TestimonialCarousel() {
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start" });
-  const [selected, setSelected] = useState(0);
+const AUTOPLAY_MS = 7000;
 
-  const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
-  const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
+export default function TestimonialCarousel() {
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [paused, setPaused] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+  const timerRef = useRef(null);
+
+  const go = useCallback((next) => {
+    setDirection(next > index || (index === stories.length - 1 && next === 0) ? 1 : -1);
+    setIndex(next);
+  }, [index]);
+
+  const scrollNext = useCallback(() => go((index + 1) % stories.length), [go, index]);
+  const scrollPrev = useCallback(() => go((index - 1 + stories.length) % stories.length), [go, index]);
 
   useEffect(() => {
-    if (!emblaApi) return;
-    const onSelect = () => setSelected(emblaApi.selectedScrollSnap());
-    emblaApi.on("select", onSelect);
-    onSelect();
-    return () => emblaApi.off("select", onSelect);
-  }, [emblaApi]);
+    if (paused || shouldReduceMotion) return undefined;
+    timerRef.current = window.setInterval(scrollNext, AUTOPLAY_MS);
+    return () => window.clearInterval(timerRef.current);
+  }, [paused, shouldReduceMotion, scrollNext]);
+
+  const story = stories[index];
 
   return (
-    <div>
-      <div className="overflow-hidden" ref={emblaRef}>
-        <div className="flex">
-          {stories.map((story) => (
-            <div key={story.name} className="min-w-0 flex-[0_0_100%] px-1 sm:flex-[0_0_60%] lg:flex-[0_0_44%]">
-              <figure className="mr-4 flex h-full flex-col rounded-2xl border border-border bg-surface p-8">
-                <blockquote className="font-display text-lg font-medium leading-snug text-text sm:text-xl">
-                  “{story.quote}”
-                </blockquote>
-                <figcaption className="mt-6 flex items-center gap-3">
-                  <span className="text-sm font-semibold text-text">{story.name}</span>
-                  <span className="rounded-full border border-border-strong px-2.5 py-1 text-[0.65rem] uppercase tracking-wide text-text-secondary">
-                    {story.tag}
-                  </span>
-                </figcaption>
-              </figure>
-            </div>
-          ))}
-        </div>
+    <div
+      className="relative"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Member testimonials"
+        className="relative overflow-hidden rounded-2xl border border-border bg-surface"
+      >
+        <Quote
+          className="pointer-events-none absolute -top-4 right-8 h-20 w-20 text-accent/[0.07]"
+          strokeWidth={1}
+          aria-hidden="true"
+        />
+
+        <AnimatePresence mode="wait" custom={direction} initial={false}>
+          <motion.figure
+            key={story.name}
+            custom={direction}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: direction * 32 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: direction * -32 }}
+            transition={{ duration: shouldReduceMotion ? 0.15 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+            drag={shouldReduceMotion ? false : "x"}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.6}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -60) scrollNext();
+              else if (info.offset.x > 60) scrollPrev();
+            }}
+            className="relative flex min-h-[280px] cursor-grab flex-col justify-center px-8 py-10 active:cursor-grabbing sm:px-12 sm:py-14"
+          >
+            <blockquote className="font-display text-xl font-medium leading-snug text-text sm:text-2xl">
+              “{story.quote}”
+            </blockquote>
+            <figcaption className="mt-8 flex items-center gap-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-dim font-display text-sm font-semibold text-accent">
+                {story.name
+                  .split(" ")
+                  .map((part) => part[0])
+                  .join("")}
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-text">{story.name}</span>
+                <span className="block text-xs text-text-secondary">
+                  {story.focus} · {story.tag}
+                </span>
+              </span>
+            </figcaption>
+          </motion.figure>
+        </AnimatePresence>
       </div>
 
       <div className="mt-8 flex items-center justify-between">
         <div className="flex gap-1.5" role="tablist" aria-label="Testimonial slides">
-          {stories.map((story, i) => (
+          {stories.map((s, i) => (
             <button
-              key={story.name}
+              key={s.name}
+              type="button"
               role="tab"
-              aria-selected={selected === i}
-              aria-label={`Show testimonial from ${story.name}`}
-              onClick={() => emblaApi && emblaApi.scrollTo(i)}
+              aria-selected={index === i}
+              aria-label={`Show testimonial from ${s.name}`}
+              onClick={() => go(i)}
               className={`h-1.5 rounded-full transition-all duration-300 ${
-                selected === i ? "w-6 bg-accent" : "w-1.5 bg-border-strong"
+                index === i ? "w-6 bg-accent" : "w-1.5 bg-border-strong hover:bg-text-secondary"
               }`}
             />
           ))}

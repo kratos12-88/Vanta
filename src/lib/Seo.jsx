@@ -15,23 +15,35 @@ function setMeta(name, content, attr = "name") {
   el.setAttribute("content", content);
 }
 
-export default function Seo({ title, description = DEFAULT_DESCRIPTION, path = "" }) {
+function setCanonical(href) {
+  let el = document.head.querySelector('link[rel="canonical"]');
+  if (!el) {
+    el = document.createElement("link");
+    el.setAttribute("rel", "canonical");
+    document.head.appendChild(el);
+  }
+  el.setAttribute("href", href);
+}
+
+export default function Seo({ title, description = DEFAULT_DESCRIPTION, path = "", noindex = false }) {
   useEffect(() => {
     const fullTitle = title ? `${title} — ${SITE_NAME}` : `${SITE_NAME} — Trading Mentorship & Education`;
     document.title = fullTitle;
 
+    const url = `https://vanta-trading.institute${path || "/"}`;
+
     setMeta("description", description);
+    setMeta("robots", noindex ? "noindex, nofollow" : "index, follow");
     setMeta("og:title", fullTitle, "property");
     setMeta("og:description", description, "property");
     setMeta("og:type", "website", "property");
     setMeta("og:site_name", SITE_NAME, "property");
-    if (path) {
-      setMeta("og:url", `https://vanta-trading.institute${path}`, "property");
-    }
+    setMeta("og:url", url, "property");
     setMeta("twitter:card", "summary_large_image");
     setMeta("twitter:title", fullTitle);
     setMeta("twitter:description", description);
-  }, [title, description, path]);
+    if (!noindex) setCanonical(url);
+  }, [title, description, path, noindex]);
 
   return null;
 }

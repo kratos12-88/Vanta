@@ -6,6 +6,7 @@ export default function RiskDisclaimer() {
       title="Risk Disclaimer"
       updated="July 2026"
       description="Important risk information regarding forex trading and VANTA's educational content."
+      path="/legal/risk-disclaimer"
     >
       <p>
         Trading foreign exchange (forex) and other leveraged financial instruments carries a high level of risk and

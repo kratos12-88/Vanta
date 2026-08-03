@@ -5,7 +5,7 @@ import Button from "../components/ui/Button.jsx";
 export default function NotFound() {
   return (
     <>
-      <Seo title="Page Not Found" description="The page you're looking for doesn't exist." />
+      <Seo title="Page Not Found" description="The page you're looking for doesn't exist." noindex />
       <section className="flex min-h-[70vh] items-center bg-grid">
         <Container className="text-center">
           <p className="font-display text-xs font-semibold tracking-[0.22em] text-accent uppercase">404</p>

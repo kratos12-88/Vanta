@@ -6,6 +6,7 @@ export default function Terms() {
       title="Terms of Use"
       updated="July 2026"
       description="Terms governing use of the VANTA website and mentorship programme."
+      path="/legal/terms"
     >
       <p>
         These Terms of Use govern your access to and use of the VANTA website. By using this site, you agree to

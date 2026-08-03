@@ -3,10 +3,10 @@ import Container from "../ui/Container.jsx";
 import Reveal from "../ui/Reveal.jsx";
 import Breadcrumbs from "../ui/Breadcrumbs.jsx";
 
-export default function LegalLayout({ title, updated, description, children }) {
+export default function LegalLayout({ title, updated, description, path, children }) {
   return (
     <>
-      <Seo title={title} description={description} />
+      <Seo title={title} description={description} path={path} />
       <section className="pt-36 pb-24 sm:pt-40 sm:pb-32">
         <Container className="max-w-3xl">
           <Breadcrumbs items={[{ label: title }]} />
